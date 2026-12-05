@@ -1,5 +1,5 @@
-/* X-Chem Visual v16 Gold — Offline PWA Service Worker */
-const CACHE_NAME = 'xchem-visual-v16-gold-1';
+/* X-Chem Visual v17 Gold — Offline PWA Service Worker */
+const CACHE_NAME = 'xchem-visual-v17-gold-1';
 
 const PRECACHE_LOCAL = [
   './',

@@ -2,7 +2,7 @@
   "id": "./",
   "name": "X-Chem – Sơ đồ tư duy & Luyện thi Hóa học THPT",
   "short_name": "X-Chem",
-  "description": "Trọn bộ Hóa học 10, 11, 12 KNTT: 54 sơ đồ tư duy, 1.620 câu bài tập, đề kiểm tra 21 chương, 20 đề THPTQG và công cụ tra cứu hoạt động Offline.",
+  "description": "Trọn bộ Hóa học 10, 11, 12 KNTT: 54 sơ đồ tư duy, ngân hàng bài tập phân hóa Cơ bản – Vận dụng – Vận dụng cao, đề kiểm tra 21 chương, 20 đề THPTQG và công cụ tra cứu hoạt động Offline.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

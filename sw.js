@@ -1,5 +1,5 @@
-/* X-Chem Visual v17 Gold — Offline PWA Service Worker */
-const CACHE_NAME = 'xchem-visual-v17-gold-1';
+/* X-Chem Visual v18.2.1 Modular — Offline PWA Service Worker */
+const CACHE_NAME = 'xchem-visual-v18.2.1-gold-full';
 
 const PRECACHE_LOCAL = [
   './',
@@ -9,14 +9,44 @@ const PRECACHE_LOCAL = [
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png',
-  './icons/icon.svg'
+  './icons/icon.svg',
+  './icons/og-cover.png',
+  './10/ch1.js',
+  './10/ch2.js',
+  './10/ch3.js',
+  './10/ch4.js',
+  './10/ch5.js',
+  './10/ch6.js',
+  './10/ch7.js',
+  './11/ch1.js',
+  './11/ch2.js',
+  './11/ch3.js',
+  './11/ch4.js',
+  './11/ch5.js',
+  './11/ch6.js',
+  './12/ch1.js',
+  './12/ch2.js',
+  './12/ch3.js',
+  './12/ch4.js',
+  './12/ch5.js',
+  './12/ch6.js',
+  './12/ch7.js',
+  './12/ch8.js'
 ];
 
 const PRECACHE_CDN = [
   'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css',
   'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js',
   'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/mhchem.min.js',
-  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js'
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js',
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/fonts/KaTeX_Main-Regular.woff2',
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/fonts/KaTeX_Main-Bold.woff2',
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/fonts/KaTeX_Math-Italic.woff2',
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/fonts/KaTeX_Size1-Regular.woff2',
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/fonts/KaTeX_Size2-Regular.woff2',
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/fonts/KaTeX_AMS-Regular.woff2',
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/fonts/KaTeX_SansSerif-Regular.woff2',
+  'https://cdn.jsdelivr.net/npm/3dmol@2.4.2/build/3Dmol-min.js'
 ];
 
 self.addEventListener('install', (event) => {
@@ -56,8 +86,13 @@ function isCacheableCdn(url) {
   return (
     url.hostname === 'cdn.jsdelivr.net' ||
     url.hostname === 'fonts.googleapis.com' ||
-    url.hostname === 'fonts.gstatic.com'
+    url.hostname === 'fonts.gstatic.com' ||
+    url.hostname === '3dmol.org'
   );
+}
+
+function isChapterBankRequest(url) {
+  return url.origin === self.location.origin && /\/(?:10|11|12)\/ch\d+\.js$/.test(url.pathname);
 }
 
 self.addEventListener('fetch', (event) => {
@@ -87,7 +122,23 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. Same-origin static assets (manifest, icons): Cache-first with background refresh
+  // 2. Modular chapter banks (10/, 11/, 12/): Network-first for immediate question updates, fallback to Cache offline
+  if (isChapterBankRequest(url)) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  // 3. Same-origin static assets (manifest, icons): Cache-first with background refresh
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.match(req).then((cached) => {
@@ -106,7 +157,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 3. KaTeX CSS/JS/woff2 fonts & Google Fonts: Cache-first for instant Offline rendering
+  // 4. KaTeX CSS/JS/woff2 fonts, 3Dmol CDN & Google Fonts: Cache-first for instant Offline rendering
   if (isCacheableCdn(url)) {
     event.respondWith(
       caches.match(req).then((cached) => {
